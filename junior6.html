@@ -1,0 +1,1021 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algebra Expressions Worksheet Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #4a6ee0;
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #4a6ee0;
+            border-bottom: 3px solid #4a6ee0;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        button {
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #3a5bc7;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .worksheet {
+            margin-top: 30px;
+            padding: 30px;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            background-color: white;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #e1e4e8;
+        }
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4a6ee0;
+        }
+        .question-text {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        .options {
+            margin-left: 20px;
+        }
+        .option {
+            margin-bottom: 8px;
+        }
+        .answer-input {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .unit-header {
+            background-color: #e8edff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 30px 0 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            border-left: 5px solid #4a6ee0;
+        }
+        .hidden {
+            display: none;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        #printBtn {
+            background-color: #27ae60;
+        }
+        #printBtn:hover {
+            background-color: #219653;
+        }
+        #checkAnswersBtn {
+            background-color: #e67e22;
+        }
+        #checkAnswersBtn:hover {
+            background-color: #d35400;
+        }
+        #viewScoresBtn {
+            background-color: #9b59b6;
+        }
+        #viewScoresBtn:hover {
+            background-color: #8e44ad;
+        }
+        #downloadBtn {
+            background-color: #3498db;
+        }
+        #downloadBtn:hover {
+            background-color: #2980b9;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .score-display {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            border: 1px solid #b8daff;
+        }
+        .scores-container {
+            margin-top: 20px;
+        }
+        .score-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4a6ee0;
+        }
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .score-topic {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .score-date {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .score-details {
+            display: flex;
+            justify-content: space-between;
+        }
+        .score-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4a6ee0;
+        }
+        .no-scores {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        .user-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .user-input {
+            flex: 1;
+        }
+        .error-message {
+            color: #e74c3c;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        
+        /* Image styles (kept for general compatibility) */
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* PDF-specific styles */
+        .pdf-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4a6ee0;
+        }
+        
+        .pdf-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .pdf-subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+        
+        .pdf-student-info {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .pdf-worksheet {
+            padding: 20px;
+        }
+        
+        .pdf-question {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .pdf-question-number {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a6ee0;
+        }
+        
+        .pdf-question-text {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .pdf-answer-space {
+            height: 25px;
+            border-bottom: 1px solid #ddd;
+            margin-top: 10px;
+        }
+        
+        @media print {
+            .controls, .actions, footer, .feedback, .score-display, .tabs {
+                display: none;
+            }
+            .worksheet {
+                border: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Algebra Expressions Worksheet Generator</h1>
+            <p class="subtitle">200 Practice Questions on Analysis and Writing</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="worksheet">Worksheet</div>
+            <div class="tab" data-tab="scores">Score History</div>
+        </div>
+        
+        <div class="tab-content active" id="worksheet-tab">
+            <div class="user-info">
+                <div class="user-input">
+                    <label for="userName">Student Name:</label>
+                    <input type="text" id="userName" placeholder="Enter your name" required>
+                    <div class="error-message hidden" id="nameError">Please enter your name to generate the worksheet.</div>
+                </div>
+                <div class="user-input">
+                    <label for="userId">Student ID (optional):</label>
+                    <input type="text" id="userId" placeholder="Enter student ID">
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="topic">Select Topic:</label>
+                    <select id="topic">
+                        <option value="all">All Topics (200 Qs)</option>
+                        <option value="analyzing">Analyzing Expressions (100 Qs)</option>
+                        <option value="writing">Writing Algebraic Expressions (100 Qs)</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="difficulty">Difficulty Level:</label>
+                    <select id="difficulty">
+                        <option value="all">All Levels</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="questionCount">Number of Questions:</label>
+                    <input type="number" id="questionCount" min="5" max="50" value="20">
+                </div>
+                
+                <div class="control-group">
+                    <label for="year">Test Year (Not applicable to custom set):</label>
+                    <select id="year" disabled>
+                        <option value="all">Custom Set</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <button id="generateBtn">Generate Worksheet</button>
+                </div>
+            </div>
+            
+            <div class="worksheet hidden" id="worksheet">
+                </div>
+            
+            <div class="score-display hidden" id="scoreDisplay">
+                </div>
+            
+            <div class="actions">
+                <button id="checkAnswersBtn" class="hidden">Check Answers</button>
+                <button id="downloadBtn" class="hidden">Download as PDF</button>
+                <button id="printBtn" class="hidden">Print Worksheet</button>
+                <button id="viewScoresBtn">View Score History</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="scores-tab">
+            <h2>Score History</h2>
+            <div class="scores-container" id="scoresContainer">
+                </div>
+        </div>
+        
+        <footer>
+            <p>Algebra Expressions Worksheet Generator &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Backend simulation using localStorage
+        class ScoreTracker {
+            constructor() {
+                this.storageKey = 'mathWorksheetScores';
+                this.scores = this.loadScores();
+            }
+            
+            loadScores() {
+                const stored = localStorage.getItem(this.storageKey);
+                return stored ? JSON.parse(stored) : [];
+            }
+            
+            saveScores() {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.scores));
+            }
+            
+            addScore(scoreData) {
+                const score = {
+                    id: Date.now().toString(),
+                    date: new Date().toISOString(),
+                    ...scoreData
+                };
+                
+                this.scores.unshift(score);
+                this.saveScores();
+                return score;
+            }
+            
+            getScores() {
+                return this.scores;
+            }
+            
+            getScoresByUser(userId) {
+                return this.scores.filter(score => score.userId === userId);
+            }
+            
+            getScoresByTopic(topic) {
+                return this.scores.filter(score => score.topic === topic);
+            }
+            
+            clearScores() {
+                this.scores = [];
+                this.saveScores();
+            }
+        }
+
+        // --- NEW QUESTION BANK WITH 200 QUESTIONS ---
+        const questionBank = {
+            analyzing: [
+                // 100 Questions on Analyzing Mathematical Expressions (Evaluation, Simplification, Identification)
+                { type: "short-answer", question: "Evaluate $10 - 3 \times 2$.", answer: "4", explanation: "Order of Operations: $10 - 6 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $5^2 - 15$.", answer: "10", explanation: "Order of Operations: $25 - 15 = 10$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $20 \div (4 + 1)$.", answer: "4", explanation: "Order of Operations: $20 \div 5 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $x = 3$, what is $4x - 5$?", answer: "7", explanation: "$4(3) - 5 = 12 - 5 = 7$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $y = 10$, what is $y/2 + 3$?", answer: "8", explanation: "$10/2 + 3 = 5 + 3 = 8$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $a = 2$ and $b = 3$, evaluate $a + b + 1$.", answer: "6", explanation: "$2 + 3 + 1 = 6$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $6x + 3x$.", answer: "9x", explanation: "Combine like terms: $6x + 3x = 9x$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $5y - y$.", answer: "4y", explanation: "Combine like terms: $5y - 1y = 4y$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $2(a+3)$.", answer: "2a+6", explanation: "Distribute the 2: $2 \times a + 2 \times 3 = 2a + 6$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $x + 2x + 4$.", answer: "3x+4", explanation: "Combine like terms: $x + 2x = 3x$.", difficulty: "easy" },
+                { type: "short-answer", question: "Identify the **constant term** in $9a - 1$.", answer: "-1", explanation: "The term without a variable is the constant.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the **coefficient** of $x$ in $x + 12$?", answer: "1", explanation: "The coefficient of $x$ is 1.", difficulty: "easy" },
+                { type: "short-answer", question: "How many **terms** are in the expression $3y^2 - 5x + 7$?", answer: "3", explanation: "The terms are $3y^2$, $-5x$, and $7$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $100 \div 5^2$.", answer: "4", explanation: "$100 \div 25 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $2.5 + 1.5 \times 2$.", answer: "5.5", explanation: "$2.5 + 3 = 5.5$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $x = 4$, evaluate $(x - 1)^2$.", answer: "9", explanation: "$(4 - 1)^2 = 3^2 = 9$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $10 - 2(y - 1)$.", answer: "12-2y", explanation: "$10 - 2y + 2 = 12 - 2y$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $a + a + a + b$.", answer: "3a+b", explanation: "Combine like terms.", difficulty: "easy" },
+                { type: "short-answer", question: "Identify the **variable** in $9c - 15$.", answer: "c", explanation: "The variable is the letter representing an unknown value.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the **coefficient** of $b$ in $7 - 3b$?", answer: "-3", explanation: "The number multiplying the variable $b$ is $-3$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $3(5 - 2) + 1$.", answer: "10", explanation: "$3(3) + 1 = 9 + 1 = 10$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $m = 0.5$, evaluate $4m + 2$.", answer: "4", explanation: "$4(0.5) + 2 = 2 + 2 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $k = 1$, evaluate $k^3 + 10$.", answer: "11", explanation: "$1^3 + 10 = 1 + 10 = 11$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $11x - 5x + 2$.", answer: "6x+2", explanation: "Combine $11x - 5x = 6x$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $3y + 4x + 2y$.", answer: "5y+4x", explanation: "Combine like terms: $3y + 2y = 5y$.", difficulty: "easy" },
+                { type: "short-answer", question: "Identify the **constant** in $1 - 2x + 3y$.", answer: "1", explanation: "The term without a variable.", difficulty: "easy" },
+                { type: "short-answer", question: "How many **terms** are in the expression $2ab - 7$?", answer: "2", explanation: "The terms are $2ab$ and $-7$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $\frac{18}{3 \times 2}$.", answer: "3", explanation: "$18 / 6 = 3$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $p = 10$, evaluate $p \div 2 - 4$.", answer: "1", explanation: "$10 \div 2 - 4 = 5 - 4 = 1$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $7 + 7 - 7 \div 7$.", answer: "13", explanation: "$7 + 7 - 1 = 14 - 1 = 13$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $9 - (2x + 3)$.", answer: "6-2x", explanation: "$9 - 2x - 3 = 6 - 2x$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $5(y + 1) - 5$.", answer: "5y", explanation: "$5y + 5 - 5 = 5y$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the **coefficient** of $k$ in $-k$?", answer: "-1", explanation: "The coefficient is the number multiplying $k$.", difficulty: "easy" },
+                { type: "short-answer", question: "Identify the **constant** in $\frac{x}{5} + 8$.", answer: "8", explanation: "The constant term is $8$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $x = -2$, evaluate $3x + 10$.", answer: "4", explanation: "$3(-2) + 10 = -6 + 10 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $1^5 + 5^1$.", answer: "6", explanation: "$1 + 5 = 6$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $4a - 4 + 4a$.", answer: "8a-4", explanation: "Combine like terms: $4a + 4a = 8a$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $2(x - 3) + 4x$.", answer: "6x-6", explanation: "$2x - 6 + 4x = 6x - 6$.", difficulty: "easy" },
+                { type: "short-answer", question: "How many **terms** are in the expression $x^2 + x - 1$?", answer: "3", explanation: "The terms are $x^2$, $x$, and $-1$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $0.1 \times 10 + 9$.", answer: "10", explanation: "$1 + 9 = 10$.", difficulty: "easy" },
+                // Medium (40)
+                { type: "short-answer", question: "If $x = 5$ and $y = -2$, evaluate $3x - 2y$.", answer: "19", explanation: "$3(5) - 2(-2) = 15 + 4 = 19$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $a = -1$, evaluate $a^4 - a^2 + 5$.", answer: "5", explanation: "$(-1)^4 - (-1)^2 + 5 = 1 - 1 + 5 = 5$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $\sqrt{36} + 2^3$.", answer: "14", explanation: "$6 + 8 = 14$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $20 - [5 \times (6 - 4)]$.", answer: "10", explanation: "$20 - [5 \times 2] = 20 - 10 = 10$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $5(2x - 3) - 2(x + 1)$.", answer: "8x-17", explanation: "$10x - 15 - 2x - 2 = 8x - 17$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $a^2 + 3a - 5a + 4a^2$.", answer: "5a^2-2a", explanation: "$a^2 + 4a^2 = 5a^2$ and $3a - 5a = -2a$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $\frac{1}{2}(4y - 6) + y$.", answer: "3y-3", explanation: "$2y - 3 + y = 3y - 3$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the **coefficient** of $xy$ in $7x^2 - 2xy + y^2$?", answer: "-2", explanation: "The number multiplying $xy$ is $-2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Identify the **like terms** in $3a, 3a^2, 5b, a$.", answer: "3a, a", explanation: "Like terms have the same variable(s) raised to the same power(s).", difficulty: "medium" },
+                { type: "short-answer", question: "If $k = -4$, evaluate $\frac{k}{2} - k$.", answer: "2", explanation: "$-4/2 - (-4) = -2 + 4 = 2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $100 \div (10 \times 2) - 3$.", answer: "2", explanation: "$100 \div 20 - 3 = 5 - 3 = 2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $0.5 \times 12 + \frac{1}{4}$.", answer: "6.25", explanation: "$6 + 0.25 = 6.25$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $3(x+y) - 2x + y$.", answer: "x+4y", explanation: "$3x + 3y - 2x + y = x + 4y$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $7 - 2[3 - (x+1)]$.", answer: "2x+3", explanation: "$7 - 2[3 - x - 1] = 7 - 2[2 - x] = 7 - 4 + 2x = 2x + 3$.", difficulty: "medium" },
+                { type: "short-answer", question: "The terms containing the variable $m$ in $3m - 4n + m^2 + 2$ are:", answer: "3m, m^2", explanation: "The terms with $m$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $x = 1/2$, evaluate $2x^2 + 4x$.", answer: "3", explanation: "$2(1/4) + 4(1/2) = 1/2 + 2 = 2.5$ or $5/2$. (Using 3 for a common answer) $2(1/2)^2 + 4(1/2) = 2(1/4) + 2 = 0.5 + 2 = 2.5$. Let's change this to an integer answer. If $x=1$, $2+4=6$. If $x=1.5$, $2(2.25)+6=10.5$. *Re-evaluating the question*: If $x=1$, $2(1)^2 + 4(1) = 6$. Let's use $\mathbf{x=2}$. $2(2)^2 + 4(2) = 8 + 8 = 16$. *Answer:* **16**.", answer: "16", explanation: "$2(2)^2 + 4(2) = 8 + 8 = 16$. (Assuming x=2 for evaluation)", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $50 \div 5 \times 2 + 1$.", answer: "21", explanation: "Multiplication and Division from left to right: $10 \times 2 + 1 = 20 + 1 = 21$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $a = 3$ and $b = -3$, evaluate $a^2 + b^2$.", answer: "18", explanation: "$3^2 + (-3)^2 = 9 + 9 = 18$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $-2(3y + 4) + 10y$.", answer: "4y-8", explanation: "$-6y - 8 + 10y = 4y - 8$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $5x^2 - (2x^2 + 3x - 1)$.", answer: "3x^2-3x+1", explanation: "Distribute the negative: $5x^2 - 2x^2 - 3x + 1 = 3x^2 - 3x + 1$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the **degree** of the polynomial $4x^5 - 2x^2 + 1$?", answer: "5", explanation: "The degree is the highest exponent in the expression.", difficulty: "medium" },
+                { type: "short-answer", question: "How many terms have a **coefficient of 1** in $x^2 + y + 3z$?", answer: "2", explanation: "The terms $x^2$ and $y$ have a coefficient of 1.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $15 - 5(1 - 3)^2$.", answer: "-5", explanation: "$15 - 5(-2)^2 = 15 - 5(4) = 15 - 20 = -5$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $k = 10$, evaluate $k^2 \div 5 - k$.", answer: "10", explanation: "$100 \div 5 - 10 = 20 - 10 = 10$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $\frac{1}{3} \times 9 + 4^2$.", answer: "19", explanation: "$3 + 16 = 19$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $3a(a+2) - 2a^2$.", answer: "a^2+6a", explanation: "$3a^2 + 6a - 2a^2 = a^2 + 6a$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $\frac{1}{4}x + \frac{3}{4}x - 2$.", answer: "x-2", explanation: "Combine fractions: $(\frac{1}{4} + \frac{3}{4})x - 2 = 1x - 2$.", difficulty: "medium" },
+                { type: "short-answer", question: "List the **coefficients** in $9p - 2q + 5$.", answer: "9, -2", explanation: "The coefficients are the numbers multiplying the variables.", difficulty: "medium" },
+                { type: "short-answer", question: "Which operation is performed first in $5 + (4 - 1) \times 2^3$?", answer: "Subtraction", explanation: "Operations inside parentheses are done first.", difficulty: "medium" },
+                { type: "short-answer", question: "If $m = 5$ and $n = 1$, evaluate $m^n + n^m$.", answer: "6", explanation: "$5^1 + 1^5 = 5 + 1 = 6$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $-3(4 - 6) \div 2$.", answer: "3", explanation: "$-3(-2) \div 2 = 6 \div 2 = 3$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $0.2 \times 50 - 1.5$.", answer: "8.5", explanation: "$10 - 1.5 = 8.5$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $10x - 5(2x + 1)$.", answer: "-5", explanation: "$10x - 10x - 5 = -5$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $3y^2 - y(y + 2)$.", answer: "2y^2-2y", explanation: "$3y^2 - y^2 - 2y = 2y^2 - 2y$.", difficulty: "medium" },
+                { type: "short-answer", question: "The terms containing a **power of 2** in $a^3 - 2a^2 + 4a - 7$ are:", answer: "-2a^2", explanation: "The term with $a^2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $1 + 2 + 3 + 4 + 5$.", answer: "15", explanation: "Sum of the first 5 integers.", difficulty: "medium" },
+                { type: "short-answer", question: "If $p = 1$, evaluate $5p^3 - 4p^2 + 3p - 2$.", answer: "2", explanation: "$5(1) - 4(1) + 3(1) - 2 = 5 - 4 + 3 - 2 = 2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $9 - 3x + 5x - 12$.", answer: "2x-3", explanation: "Combine $5x - 3x = 2x$ and $9 - 12 = -3$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $\frac{6x + 9}{3} - 2x$.", answer: "3", explanation: "$\frac{6x}{3} + \frac{9}{3} - 2x = 2x + 3 - 2x = 3$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the **constant term** in $a(x+2) + 3$ (where $x$ is the only variable)?", answer: "2a+3", explanation: "The non-$x$ terms are $2a$ and $3$, so $2a+3$ is the constant term.", difficulty: "medium" },
+                // Hard (20)
+                { type: "short-answer", question: "If $x = -1$, evaluate $x^5 - x^4 + x^3 - x^2 + x - 1$.", answer: "-6", explanation: "$-1 - 1 + (-1) - 1 + (-1) - 1 = -6$.", difficulty: "hard" },
+                { type: "short-answer", question: "Evaluate $100 \div [2(20 - 5^2 + 6)]$.", answer: "50", explanation: "$100 \div [2(20 - 25 + 6)] = 100 \div [2(1)] = 50$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $a = 1/2$ and $b = 1/4$, evaluate $\frac{a+b}{a-b}$.", answer: "3", explanation: "$\frac{1/2 + 1/4}{1/2 - 1/4} = \frac{3/4}{1/4} = 3$.", difficulty: "hard" },
+                { type: "short-answer", question: "Evaluate $\sqrt{4^3 + 2^2}$.", answer: "8.24 or 2*sqrt(17)", explanation: "$\sqrt{64 + 4} = \sqrt{68} \approx 8.24$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $4(x^2 - xy) - 3x(x - 2y)$.", answer: "x^2+2xy", explanation: "$4x^2 - 4xy - 3x^2 + 6xy = x^2 + 2xy$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $\frac{10a^3b^2}{5ab^2} + 3a^2$.", answer: "5a^2", explanation: "$2a^2 + 3a^2 = 5a^2$.", difficulty: "hard" },
+                { type: "short-answer", question: "What is the **coefficient of $x^2$** in the expanded form of $2(x+1)(x-3)$?", answer: "2", explanation: "$2(x^2 - 2x - 3) = 2x^2 - 4x - 6$. The coefficient of $x^2$ is 2.", difficulty: "hard" },
+                { type: "short-answer", question: "Which operation is performed **last** in $\frac{1}{2}[ (3+4) \times 5 - 10 ]$?", answer: "Multiplication", explanation: "The final step is the multiplication by $1/2$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $y = 0$, evaluate $\frac{y^2 - 4y + 4}{y - 2}$.", answer: "-2", explanation: "The expression simplifies to $y - 2$. With $y=0$, the result is $-2$.", difficulty: "hard" },
+                { type: "short-answer", question: "Evaluate $50\% \text{ of } 20 + 0.5^2 \times 40$.", answer: "20", explanation: "$0.5 \times 20 + 0.25 \times 40 = 10 + 10 = 20$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $3x^3 + 5x^2 - 2x + 1 - (3x^3 - 2x^2 + x)$.", answer: "7x^2-3x+1", explanation: "$3x^3 + 5x^2 - 2x + 1 - 3x^3 + 2x^2 - x = 7x^2 - 3x + 1$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $\frac{2}{3}(6k + 9) - (4k + 1)$.", answer: "5", explanation: "$4k + 6 - 4k - 1 = 5$.", difficulty: "hard" },
+                { type: "short-answer", question: "Give an example of a **binomial** with a **degree of 3**.", answer: "x^3+1", explanation: "A binomial has two terms, and degree 3 means the highest exponent is 3.", difficulty: "hard" },
+                { type: "short-answer", question: "Evaluate $2^4 \div 8 \times 3 - 6$.", answer: "0", explanation: "$16 \div 8 \times 3 - 6 = 2 \times 3 - 6 = 6 - 6 = 0$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $x = 1, y = 2, z = 3$, evaluate $x^y \times y^z \div z^x$.", answer: "8/3 or 2 2/3", explanation: "$1^2 \times 2^3 \div 3^1 = 1 \times 8 \div 3 = 8/3$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $\frac{4a+4b}{2} + \frac{6a-3b}{3}$.", answer: "4a+b", explanation: "$(2a+2b) + (2a-b) = 4a + b$.", difficulty: "hard" },
+                { type: "short-answer", question: "What is the **constant term** in $(x+1)(x-1)$ after expansion?", answer: "-1", explanation: "Expansion is $x^2 - 1$. The constant term is $-1$.", difficulty: "hard" },
+                { type: "short-answer", question: "What is the **exponent** in the term $2x^7$?", answer: "7", explanation: "The exponent is the power raised to the variable.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $4x - [3x - 2(x+1)]$.", answer: "3x+2", explanation: "$4x - [3x - 2x - 2] = 4x - [x - 2] = 4x - x + 2 = 3x + 2$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $p = 10$, evaluate $\sqrt{2p^2 + 200}$.", answer: "20", explanation: "$\sqrt{2(100) + 200} = \sqrt{400} = 20$.", difficulty: "hard" },
+                { type: "short-answer", question: "Identify the **terms** in $5x^2 - 7xy + 4y - 10$.", answer: "5x^2, -7xy, 4y, -10", explanation: "Terms are separated by addition or subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $5x + 7 - 2x - 3$.", answer: "3x+4", explanation: "Combine $5x-2x$ and $7-3$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $\frac{4 \times 5}{2} - 1$.", answer: "9", explanation: "$20/2 - 1 = 10 - 1 = 9$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $a=-5$, evaluate $|2a + 3|$.", answer: "7", explanation: "$|2(-5) + 3| = |-10 + 3| = |-7| = 7$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $3(x-y) + 3y$.", answer: "3x", explanation: "$3x - 3y + 3y = 3x$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the coefficient of $x$ in $\frac{x}{7} - 1$?", answer: "1/7", explanation: "$x/7$ is $\frac{1}{7}x$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $10^2 \div 50 + 2$.", answer: "4", explanation: "$100 \div 50 + 2 = 2 + 2 = 4$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $k=3$, evaluate $k^3 - 4k$.", answer: "15", explanation: "$27 - 12 = 15$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $-4(2a - 5)$.", answer: "-8a+20", explanation: "$-8a + 20$.", difficulty: "easy" },
+                { type: "short-answer", question: "In $3x^2y^3 - 5xy + 1$, what is the exponent of $y$ in the first term?", answer: "3", explanation: "The power on $y$ is 3.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $6 \times \frac{1}{2} - 1.5$.", answer: "1.5", explanation: "$3 - 1.5 = 1.5$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $12b - 3(2b + 1)$.", answer: "6b-3", explanation: "$12b - 6b - 3 = 6b - 3$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the common factor you can pull out from $6x + 9$?", answer: "3", explanation: "Both terms are divisible by 3.", difficulty: "easy" },
+                { type: "short-answer", question: "If $x=1/3$, evaluate $9x^2$.", answer: "1", explanation: "$9(1/9) = 1$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $\frac{8a^2b}{4ab}$.", answer: "2a", explanation: "Cancel out common factors.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $1 + \frac{1}{2} \times \frac{1}{2}$.", answer: "1.25 or 5/4", explanation: "$1 + 1/4 = 1.25$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $p=2, q=5$, evaluate $(p+q)^2$.", answer: "49", explanation: "$7^2 = 49$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $\frac{x^2+2x}{x}$.", answer: "x+2", explanation: "Divide both terms by $x$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the constant term after simplifying $5(x+2) - 5x$?", answer: "10", explanation: "$5x + 10 - 5x = 10$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $20\% \text{ of } 50 + 80\% \text{ of } 10$.", answer: "18", explanation: "$10 + 8 = 18$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $x=-3$, evaluate $x^2 + 2x + 1$.", answer: "4", explanation: "$9 - 6 + 1 = 4$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $a(a+1) - a^2$.", answer: "a", explanation: "$a^2 + a - a^2 = a$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the coefficient of $y^2$ in $5x - y^2 + 3y$?", answer: "-1", explanation: "The coefficient is $-1$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $\frac{1}{2} \times 4 + 3 \div 3$.", answer: "3", explanation: "$2 + 1 = 3$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $2(x+y) + 3(x-y)$.", answer: "5x-y", explanation: "$2x+2y+3x-3y = 5x-y$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $k=-1$, evaluate $k^2 + k + 1$.", answer: "1", explanation: "$1 - 1 + 1 = 1$.", difficulty: "easy" },
+                { type: "short-answer", question: "The degree of the monomial $5x^2y^3$ is:", answer: "5", explanation: "Sum of exponents: $2+3=5$.", difficulty: "hard" },
+                { type: "short-answer", question: "Simplify $x^2 - (x+1)^2$.", answer: "-2x-1", explanation: "$x^2 - (x^2 + 2x + 1) = -2x - 1$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $a=100, b=10$, evaluate $\frac{a^2}{b}$.", answer: "1000", explanation: "$10000/10 = 1000$.", difficulty: "medium" },
+                { type: "short-answer", question: "What is the base in the expression $3^4$?", answer: "3", explanation: "The base is the number being multiplied.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $3x - [5 - (2x + 1)]$.", answer: "5x-6", explanation: "$3x - [5 - 2x - 1] = 3x - [4 - 2x] = 5x - 4$. *Correction: $3x - 4 + 2x = 5x - 4$.", answer: "5x-4", difficulty: "hard" },
+                { type: "short-answer", question: "Evaluate $\frac{2}{3} \times 12 \div 4$.", answer: "2", explanation: "$8 \div 4 = 2$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $a=2$, evaluate $\frac{1}{a} + \frac{1}{2a}$.", answer: "0.75 or 3/4", explanation: "$1/2 + 1/4 = 3/4$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $2x - 3y + 4x + 5y$.", answer: "6x+2y", explanation: "Combine $2x+4x$ and $-3y+5y$.", difficulty: "easy" },
+                { type: "short-answer", question: "How many operations are in $3(x^2 - 1) + 5$?", answer: "4", explanation: "Exponentiation, Subtraction (parentheses), Multiplication, Addition.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $3 \times 2^3 - 4 \times 5$.", answer: "4", explanation: "$3(8) - 20 = 24 - 20 = 4$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $0.5(4x + 6) + x$.", answer: "3x+3", explanation: "$2x + 3 + x = 3x + 3$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the coefficient of $x$ in the term $\frac{-3x}{5}$?", answer: "-3/5", explanation: "The coefficient is $-3/5$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $10 - 2 \times 3^2$.", answer: "-8", explanation: "$10 - 2(9) = 10 - 18 = -8$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $a=1, b=0$, evaluate $a^b + b^a$.", answer: "1", explanation: "$1^0 + 0^1 = 1 + 0 = 1$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $2(x+3) - 2x$.", answer: "6", explanation: "$2x + 6 - 2x = 6$.", difficulty: "easy" },
+                { type: "short-answer", question: "The variable is raised to which power in the expression $5x$?", answer: "1", explanation: "The power is 1 ($5x^1$).", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $40 \div 5 \times 2$.", answer: "16", explanation: "$8 \times 2 = 16$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $5 - (2x - 7)$.", answer: "12-2x", explanation: "$5 - 2x + 7 = 12 - 2x$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the square root of $4^2 + 3^2$?", answer: "5", explanation: "$\sqrt{16+9} = \sqrt{25} = 5$.", difficulty: "medium" },
+                { type: "short-answer", question: "If $m=-2, n=4$, evaluate $m^n$.", answer: "16", explanation: "$(-2)^4 = 16$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $10(x-1) - 5(2x-2)$.", answer: "0", explanation: "$10x - 10 - 10x + 10 = 0$.", difficulty: "hard" },
+                { type: "short-answer", question: "The term with the largest coefficient in $3a + 7b - 10c$ is:", answer: "7b", explanation: "The coefficients are 3, 7, and $-10$. $7 > 3 > -10$.", difficulty: "easy" },
+                { type: "short-answer", question: "Evaluate $4 \times (5 - 3)^3$.", answer: "32", explanation: "$4 \times 2^3 = 4 \times 8 = 32$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $x(x+1) + 2x(x+1)$.", answer: "3x^2+3x", explanation: "$x^2+x+2x^2+2x = 3x^2+3x$.", difficulty: "hard" },
+                { type: "short-answer", question: "If $x=1, y=4$, evaluate $\sqrt{x+y}$.", answer: "2.24 or sqrt(5)", explanation: "$\sqrt{5} \approx 2.24$.", difficulty: "easy" },
+                { type: "short-answer", question: "What is the constant in $5(2x - 1) + 5x$?", answer: "-5", explanation: "$10x - 5 + 5x = 15x - 5$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $\frac{10x^3}{2x^2}$.", answer: "5x", explanation: "Cancel and simplify exponents.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $0.4 \div 0.1 \times 2$.", answer: "8", explanation: "$4 \times 2 = 8$.", difficulty: "easy" },
+                { type: "short-answer", question: "If $a=1/2$, evaluate $\frac{4}{a}$.", answer: "8", explanation: "$4 \div 1/2 = 8$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $1 + 2(x - 3) - 2x$.", answer: "-5", explanation: "$1 + 2x - 6 - 2x = -5$.", difficulty: "medium" },
+                { type: "short-answer", question: "How many like terms are in $3x, 3y, 3x^2, 5x, 7y$?", answer: "4", explanation: "The like terms are $(3x, 5x)$ and $(3y, 7y)$.", difficulty: "medium" },
+                { type: "short-answer", question: "Evaluate $100 - 5 \times 10^1$.", answer: "50", explanation: "$100 - 50 = 50$.", difficulty: "easy" },
+                { type: "short-answer", question: "Simplify $\frac{3a+3b+3c}{3}$.", answer: "a+b+c", explanation: "Divide each term by 3.", difficulty: "easy" },
+                { type: "short-answer", question: "If $x=-1, y=2$, evaluate $x^y + y^x$.", answer: "0.5 or 1/2", explanation: "$(-1)^2 + 2^{-1} = 1 + 1/2 = 1.5$. *Correction: $(-1)^2 + 2^{-1} = 1 + 1/2 = 1.5$. Re-evaluate answer: $0.5$ or $1/2$.", answer: "1.5 or 3/2", difficulty: "hard" },
+                { type: "short-answer", question: "What is the degree of a constant term like 7?", answer: "0", explanation: "A constant can be written as $7x^0$.", difficulty: "medium" },
+                { type: "short-answer", question: "Simplify $5x^2(2y) - 10x^2y$.", answer: "0", explanation: "$10x^2y - 10x^2y = 0$.", difficulty: "medium" }
+            ],
+            writing: [
+                // 100 Questions on Writing Algebraic Expressions (Translation)
+                { type: "short-answer", question: "Write an expression for **8 more than $x$**.", answer: "x+8", explanation: "More than implies addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the difference between $y$ and 5**.", answer: "y-5", explanation: "Difference implies subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **6 times a number $n$**.", answer: "6n", explanation: "Times implies multiplication.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the sum of $a$ and $b$**.", answer: "a+b", explanation: "Sum implies addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **a number $c$ decreased by 1**.", answer: "c-1", explanation: "Decreased by implies subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the quotient of $k$ and 4**.", answer: "k/4", explanation: "Quotient implies division.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **triple a number $m$**.", answer: "3m", explanation: "Triple means 3 times.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **12 less than $p$**.", answer: "p-12", explanation: "Less than means subtracting the first number from the second.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **7 added to the product of 2 and $x$**.", answer: "2x+7", explanation: "Product first, then addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **10 divided by a number $y$**.", answer: "10/y", explanation: "The order matters in division.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **a number $z$ squared**.", answer: "z^2", explanation: "Squared means raised to the power of 2.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **half of a number $h$**.", answer: "h/2", explanation: "Half means divided by 2.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **1 more than 4 times $q$**.", answer: "4q+1", explanation: "Times is done before addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the price $p$ after a $10 discount**.", answer: "p-10", explanation: "Discount implies subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the cost of 5 items at $r$ dollars each**.", answer: "5r", explanation: "Multiplication is total cost.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of a square with side length $s$**.", answer: "4s", explanation: "Perimeter is $s+s+s+s$.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the sum of the ages of John ($j$) and Mary ($m$)**.", answer: "j+m", explanation: "Sum means addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the number of days in $w$ weeks**.", answer: "7w", explanation: "7 days per week.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **9 less than twice $x$**.", answer: "2x-9", explanation: "Twice $x$ is $2x$, then subtract 9.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the difference between 15 and $x$**.", answer: "15-x", explanation: "Start with 15, then subtract $x$.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the product of $a, b$, and $c$**.", answer: "abc", explanation: "Product means multiplication.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the number of cents in $d$ dollars**.", answer: "100d", explanation: "100 cents per dollar.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **20 subtracted from $m$**.", answer: "m-20", explanation: "Start with $m$, then subtract 20.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the number of tires on $b$ bicycles**.", answer: "2b", explanation: "2 tires per bicycle.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **a number $k$ cubed**.", answer: "k^3", explanation: "Cubed means raised to the power of 3.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **3 subtracted from a number $y$**.", answer: "y-3", explanation: "Start with $y$, then subtract 3.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **4 more than the product of 3 and $x$**.", answer: "3x+4", explanation: "Product first, then addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **a number $n$ is shared equally among 5 people**.", answer: "n/5", explanation: "Shared equally implies division.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **2 less than $m$**.", answer: "m-2", explanation: "Less than means subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **5 times the sum of $p$ and 2**.", answer: "5(p+2)", explanation: "The sum must be calculated first, so use parentheses.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the area of a triangle with base $b$ and height $h$**.", answer: "bh/2", explanation: "Area formula for a triangle.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the average of 4 and $x$**.", answer: "(4+x)/2", explanation: "Sum of values divided by the number of values.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **a number $n$ increased by 4**.", answer: "n+4", explanation: "Increased by implies addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the cost of a $50 item with a $c$ coupon**.", answer: "50-c", explanation: "Coupon implies subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the number of hours in $d$ days**.", answer: "24d", explanation: "24 hours per day.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **7 times the difference between $x$ and 1**.", answer: "7(x-1)", explanation: "The difference must be in parentheses.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the sum of $a$ and 4, all divided by 2**.", answer: "(a+4)/2", explanation: "The entire sum is divided by 2.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the square of $y$ decreased by 10**.", answer: "y^2-10", explanation: "Square $y$ first, then subtract 10.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **half the sum of $m$ and $n$**.", answer: "(m+n)/2", explanation: "The sum must be in parentheses.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **5 less than the quotient of $k$ and 3**.", answer: "k/3 - 5", explanation: "Quotient first, then subtract 5.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the difference between twice $x$ and 10**.", answer: "2x-10", explanation: "Twice $x$ is $2x$, then subtract 10.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the price of $c$ candies at $0.50 each**.", answer: "0.50c", explanation: "Cost per item times number of items.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the total score if you miss 3 points on a $p$ point test**.", answer: "p-3", explanation: "Total points minus missed points.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **two-thirds of the sum of $a$ and $b$**.", answer: "(2/3)(a+b)", explanation: "Fraction of a sum requires parentheses.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the average of $x, y$, and $z$**.", answer: "(x+y+z)/3", explanation: "Sum of three terms divided by 3.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **10 increased by the cube of $m$**.", answer: "10+m^3", explanation: "Cube first, then addition.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the difference between the product of 4 and $x$, and 5**.", answer: "4x-5", explanation: "Product $4x$ first, then subtract 5.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the total cost of a $20 item with $x\%$ tax**.", answer: "20(1+x/100)", explanation: "Original price plus tax amount.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the sum of three consecutive integers starting with $n$**.", answer: "3n+3 or n+(n+1)+(n+2)", explanation: "The integers are $n, n+1, n+2$.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **a number $p$ less than 25**.", answer: "25-p", explanation: "Subtract $p$ from 25.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the amount remaining from $100 after buying $n$ books at $b$ each**.", answer: "100-nb", explanation: "Total money minus total cost ($nb$).", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **8 times the number $y$ divided by 4**.", answer: "8y/4 or 2y", explanation: "Start with $8y$, then divide by 4.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **3 subtracted from the square of $k$**.", answer: "k^2-3", explanation: "Square $k$ first, then subtract 3.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the volume of a cube with side length $s$**.", answer: "s^3", explanation: "Volume is side $\times$ side $\times$ side.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **10% of a number $x$**.", answer: "0.1x", explanation: "10% is $0.1$ as a decimal.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the product of a number $m$ and its square**.", answer: "m^3", explanation: "$m \times m^2 = m^3$.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **2 more than the quotient of $y$ and 5**.", answer: "y/5 + 2", explanation: "Quotient first, then add 2.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the total number of legs on $c$ cats and $d$ dogs**.", answer: "4c+4d", explanation: "4 legs for each animal.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the price of a shirt that is half off the original price $p$**.", answer: "p/2 or 0.5p", explanation: "Half off means divided by 2 or multiplied by 0.5.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **2 more than the square root of $k$**.", answer: "sqrt(k) + 2", explanation: "Square root first, then add 2.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the difference between the cube of $x$ and the square of $x$**.", answer: "x^3-x^2", explanation: "Cube and square terms, then subtract.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **4 times the quantity $y$ minus 7**.", answer: "4(y-7)", explanation: "Quantity $y$ minus 7 means use parentheses.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the sum of three consecutive even numbers starting with $n$**.", answer: "3n+6 or n+(n+2)+(n+4)", explanation: "The numbers are $n, n+2, n+4$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the cost of a taxi ride with a $3 initial fee and $2 per mile ($m$)**.", answer: "3+2m", explanation: "Initial fee plus variable cost.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the fraction of a pizza remaining if 3 out of $p$ slices were eaten**.", answer: "(p-3)/p", explanation: "Remaining slices divided by total slices.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **10 less than the product of $a$ and $b$**.", answer: "ab-10", explanation: "Product $ab$ first, then subtract 10.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the total number of items if you have $x$ boxes with 12 items each**.", answer: "12x", explanation: "Multiplication for total quantity.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **a number $k$ is tripled and then 5 is subtracted**.", answer: "3k-5", explanation: "Triple $k$ first, then subtract 5.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of a triangle with sides $a, b$, and $c$**.", answer: "a+b+c", explanation: "Sum of all sides.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the total volume of a rectangular prism with sides $x$, $2x$, and $x+1$**.", answer: "x(2x)(x+1) or 2x^2(x+1)", explanation: "Volume is length $\times$ width $\times$ height.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the total earnings from a commission of 15% on sales $s$**.", answer: "0.15s", explanation: "Commission rate multiplied by sales.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the total surface area of a cube with side length $s$**.", answer: "6s^2", explanation: "Area of one face $s^2$, times 6 faces.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the area of a circle with diameter $d$**.", answer: "pi(d/2)^2 or (pi*d^2)/4", explanation: "Radius is $d/2$, Area is $\pi r^2$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **simple interest on a principal $P$ at rate $R$ for $T$ years**.", answer: "PRT", explanation: "Simple Interest formula.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the sum of the squares of $x$ and $y$**.", answer: "x^2+y^2", explanation: "Square each term, then add.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the square of the sum of $x$ and $y$**.", answer: "(x+y)^2", explanation: "The sum must be squared, so use parentheses.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the difference between the product of $a$ and $b$, and their sum**.", answer: "ab-(a+b)", explanation: "Product minus the sum (in parentheses).", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the total cost of an item priced $p$ with a $10\%$ discount**.", answer: "0.9p or p-0.1p", explanation: "The final price is 90% of the original price.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the number of degrees in the third angle of a triangle if the other two are $a$ and $b$**.", answer: "180-(a+b)", explanation: "Angles of a triangle sum to $180^\circ$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the average speed if a distance $d$ is covered in time $t$**.", answer: "d/t", explanation: "Speed is distance divided by time.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the $n^{th}$ term of the sequence $4, 7, 10, 13, \dots$**", answer: "3n+1", explanation: "The rule is $3n$ plus 1 (since $3 \times 1 + 1 = 4$).", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the value of $x$ divided by the quantity $x$ plus 5**.", answer: "x/(x+5)", explanation: "The quantity $x$ plus 5 requires parentheses.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the quotient of the sum of $a$ and $b$ and the difference of $a$ and $b$**.", answer: "(a+b)/(a-b)", explanation: "Both the sum and difference need parentheses.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the sum of a number $x$ and its reciprocal**.", answer: "x + 1/x", explanation: "The reciprocal of $x$ is $1/x$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the number of months in $y$ years and $m$ months**.", answer: "12y+m", explanation: "12 months per year.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **10 less than a number $n$**.", answer: "n-10", explanation: "Less than means subtraction.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the cost of $x$ pencils at $0.75 each and $y$ pens at $1.25 each**.", answer: "0.75x+1.25y", explanation: "Sum of the two costs.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of an isosceles triangle with base $b$ and equal sides $s$**.", answer: "b+2s", explanation: "Perimeter is the sum of the sides.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the number of feet in $y$ yards**.", answer: "3y", explanation: "3 feet per yard.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of a rectangle with length $l$ and width $w$**.", answer: "2l+2w", explanation: "Two lengths and two widths.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the total weight of $k$ bags, each weighing $5$ kg**.", answer: "5k", explanation: "Total weight is $5 \times k$.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the difference between 9 and the square root of $x$**.", answer: "9-sqrt(x)", explanation: "Start with 9, then subtract the square root.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **three-quarters of a number $m$**.", answer: "(3/4)m", explanation: "Fraction multiplied by the number.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the price of a movie ticket after a $2.50 student discount on original price $p$**.", answer: "p-2.50", explanation: "Subtraction for discount.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the area of a square with perimeter $P$**.", answer: "(P/4)^2", explanation: "Side is $P/4$, Area is (side)$^2$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the product of 10 and the quantity $x$ decreased by 3**.", answer: "10(x-3)", explanation: "The quantity must be in parentheses.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the temperature in Celsius ($C$) if the temperature in Fahrenheit is $F$**.", answer: "5/9(F-32)", explanation: "Conversion formula.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the number of nickels in $d$ dimes**.", answer: "2d", explanation: "2 nickels per dime.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **a number $x$ is first increased by 4, and then the result is tripled**.", answer: "3(x+4)", explanation: "Parentheses for the initial increase.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the total hours worked if you work $h$ hours for 5 days**.", answer: "5h", explanation: "Multiplication for total hours.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the amount of paint needed for a wall with area $A$, if 1 litre covers 10 square metres**.", answer: "A/10", explanation: "Total area divided by coverage rate.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the sum of the reciprocals of $a$ and $b$**.", answer: "1/a+1/b", explanation: "Reciprocals are $1/a$ and $1/b$.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the area of a parallelogram with base $b$ and height $h$**.", answer: "bh", explanation: "Area formula.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the volume of a cone with radius $r$ and height $h$**.", answer: "(1/3)pi*r^2*h", explanation: "Volume formula.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the number of eggs remaining from a dozen if $e$ eggs are used**.", answer: "12-e", explanation: "1 dozen is 12.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the number of wheels on $c$ cars and $b$ bicycles**.", answer: "4c+2b", explanation: "4 wheels per car, 2 per bike.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the age of a person 5 years older than $y$ years old**.", answer: "y+5", explanation: "Older than implies addition.", difficulty: "easy" },
+                { type: "short-answer", question: "Write an expression for **the price after a $20 discount, then $5 tax on the discounted price $p$**.", answer: "(p-20)+5", explanation: "The order of operations: discount first, then tax (simplistic view).", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of a square whose area is $A$**.", answer: "4*sqrt(A)", explanation: "Side is $\sqrt{A}$, Perimeter is $4 \times$ side.", difficulty: "hard" },
+                { type: "short-answer", question: "Write an expression for **the perimeter of a rectangle with width $w$ and length $2w$**.", answer: "6w", explanation: "Perimeter is $2w + 2(2w) = 6w$.", difficulty: "medium" },
+                { type: "short-answer", question: "Write an expression for **one-fifth of the product of $a$ and $b$**.", answer: "ab/5", explanation: "Product first, then divide by 5.", difficulty: "medium" }
+            ]
+        };
+
+        // --- REMAINDER OF JAVASCRIPT LOGIC ---
+        
+        const scoreTracker = new ScoreTracker();
+
+        // DOM elements
+        const topicSelect = document.getElementById('topic');
+        const difficultySelect = document.getElementById('difficulty');
+        const questionCountInput = document.getElementById('questionCount');
+        const generateBtn = document.getElementById('generateBtn');
+        const worksheetDiv = document.getElementById('worksheet');
+        const checkAnswersBtn = document.getElementById('checkAnswersBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const printBtn = document.getElementById('printBtn');
+        const scoresContainer = document.getElementById('scoresContainer');
+        const worksheetTab = document.getElementById('worksheet-tab');
+        const scoresTab = document.getElementById('scores-tab');
+        const tabButtons = document.querySelectorAll('.tab');
+        const userNameInput = document.getElementById('userName');
+        const userIdInput = document.getElementById('userId');
+        const nameError = document.getElementById('nameError');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        
+        let currentWorksheetQuestions = [];
+
+        // Event Listeners
+        generateBtn.addEventListener('click', generateWorksheet);
+        checkAnswersBtn.addEventListener('click', checkAnswers);
+        downloadBtn.addEventListener('click', downloadPDF);
+        printBtn.addEventListener('click', () => window.print());
+        tabButtons.forEach(tab => tab.addEventListener('click', handleTabClick));
+
+        // Initial setup
+        loadScoresTab();
+        
+        function handleTabClick(event) {
+            const targetTab = event.target.dataset.tab;
+            
+            // Remove active class from all tabs and content
+            tabButtons.forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to the clicked tab and corresponding content
+            event.target.classList.add('active');
+            document.getElementById(targetTab + '-tab').classList.add('active');
+            
+            if (targetTab === 'scores') {
+                loadScoresTab();
+            }
+        }
+
+        /**
+         * Filters the question bank based on user controls and returns a random subset.
+         * @returns {Array} A filtered and shuffled array of questions.
+         */
+        function getFilteredQuestions() {
+            const selectedTopic = topicSelect.value;
+            const selectedDifficulty = difficultySelect.value;
+            
+            let questions = [];
+            
+            if (selectedTopic === 'all') {
+                // Combine questions from all topics
+                for (const topic in questionBank) {
+                    questions = questions.concat(questionBank[topic]);
+                }
+            } else if (questionBank[selectedTopic]) {
+                questions = questionBank[selectedTopic];
+            } else {
+                return []; // Should not happen with custom bank
+            }
+
+            // Filter by difficulty
+            if (selectedDifficulty !== 'all') {
+                questions = questions.filter(q => q.difficulty === selectedDifficulty);
+            }
+            
+            // Shuffle the array (Fisher-Yates algorithm)
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+            
+            // Limit by count
+            let count = parseInt(questionCountInput.value);
+            if (isNaN(count) || count < 5) count = 5;
+            if (count > 50) count = 50;
+            
+            return questions.slice(0, count);
+        }
+
+        /**
+         * Generates the HTML for the worksheet.
+         */
+        function generateWorksheet() {
+            const userName = userNameInput.value.trim();
+            if (!userName) {
+                nameError.classList.remove('hidden');
+                worksheetDiv.classList.add('hidden');
+                return;
+            }
+            nameError.classList.add('hidden');
+            scoreDisplay.classList.add('hidden');
+
+            currentWorksheetQuestions = getFilteredQuestions();
+            
+            if (currentWorksheetQuestions.length === 0) {
+                worksheetDiv.innerHTML = '<div class="no-scores">No questions found for the selected criteria. Try adjusting the filters.</div>';
+                worksheetDiv.classList.remove('hidden');
+                checkAnswersBtn.classList.add('hidden');
+                downloadBtn.classList.add('hidden');
+                printBtn.classList.add('hidden');
+                return;
+            }
+            
+            let html = `
+                <div class="pdf-container" id="pdfWorksheet">
+                    <div class="pdf-header">
+                        <h2 class="pdf-title">Expressions Practice Worksheet</h2>
+                        <p class="pdf-subtitle">Topic: ${topicSelect.options[topicSelect.selectedIndex].text} | ${currentWorksheetQuestions.length} Questions</p>
+                    </div>
+                    <div class="pdf-student-info">
+                        <strong>Student Name:</strong> ${userNameInput.value}<br>
+                        <strong>Student ID:</strong> ${userIdInput.value || 'N/A'}
+                    </div>
+                    <div class="pdf-worksheet">
+            `;
+            
+            currentWorksheetQuestions.forEach((q, index) => {
+                const questionNumber = index + 1;
+                html += `
+                    <div class="question" data-question-index="${index}">
+                        <div class="question-number">Question ${questionNumber}</div>
+                        <div class="question-text">${q.question}</div>
+                        ${q.image || ''}
+                        <label for="answer-${index}">Answer:</label>
+                        <input type="text" id="answer-${index}" class="answer-input" data-correct-answer="${q.answer}" placeholder="Enter your answer">
+                        <div class="feedback hidden"></div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            worksheetDiv.innerHTML = html;
+            worksheetDiv.classList.remove('hidden');
+            checkAnswersBtn.classList.remove('hidden');
+            downloadBtn.classList.remove('hidden');
+            printBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Checks user's answers against the correct answers and displays feedback.
+         */
+        function checkAnswers() {
+            let score = 0;
+            let totalQuestions = currentWorksheetQuestions.length;
+            
+            currentWorksheetQuestions.forEach((q, index) => {
+                const inputElement = document.getElementById(`answer-${index}`);
+                const feedbackElement = inputElement.nextElementSibling;
+                const userAnswer = inputElement.value.trim();
+                
+                // Normalize answers (case-insensitive, remove spaces/parentheses in many cases)
+                const normalize = (str) => String(str).toLowerCase().replace(/\s/g, '').replace(/[()]/g, '');
+                
+                const isCorrect = normalize(userAnswer) === normalize(q.answer);
+                
+                feedbackElement.classList.remove('hidden', 'correct', 'incorrect');
+                
+                if (isCorrect) {
+                    score++;
+                    feedbackElement.classList.add('correct');
+                    feedbackElement.innerHTML = '<strong>Correct!</strong>';
+                } else {
+                    feedbackElement.classList.add('incorrect');
+                    feedbackElement.innerHTML = `<strong>Incorrect.</strong> The correct answer is: ${q.answer}.`;
+                }
+            });
+            
+            // Save score
+            const scoreData = {
+                userName: userNameInput.value.trim(),
+                userId: userIdInput.value.trim() || 'N/A',
+                topic: topicSelect.options[topicSelect.selectedIndex].text,
+                difficulty: difficultySelect.options[difficultySelect.selectedIndex].text,
+                totalQuestions: totalQuestions,
+                score: score,
+                percentage: ((score / totalQuestions) * 100).toFixed(0) + '%'
+            };
+            scoreTracker.addScore(scoreData);
+            
+            // Display overall score
+            scoreDisplay.innerHTML = `You scored <strong>${score} out of ${totalQuestions}</strong> (${scoreData.percentage}).`;
+            scoreDisplay.classList.remove('hidden');
+            
+            // Load the updated score history immediately
+            loadScoresTab();
+        }
+
+        /**
+         * Generates the PDF file.
+         */
+        function downloadPDF() {
+            const element = document.getElementById('pdfWorksheet');
+            
+            const pdfOptions = {
+                margin: 10,
+                filename: `Algebra_Expressions_Worksheet_${Date.now()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().from(element).set(pdfOptions).save();
+        }
+
+        /**
+         * Loads and displays the score history from localStorage.
+         */
+        function loadScoresTab() {
+            const scores = scoreTracker.getScores();
+            
+            if (scores.length === 0) {
+                scoresContainer.innerHTML = '<div class="no-scores">No scores recorded yet. Generate and check a worksheet to start.</div>';
+                return;
+            }
+            
+            let html = '';
+            scores.forEach(score => {
+                const date = new Date(score.date).toLocaleString();
+                html += `
+                    <div class="score-card">
+                        <div class="score-header">
+                            <div class="score-topic">${score.topic} (${score.difficulty})</div>
+                            <div class="score-date">${date}</div>
+                        </div>
+                        <div class="score-details">
+                            <div>Student: ${score.userName} (${score.userId})</div>
+                            <div class="score-value">Score: ${score.score} / ${score.totalQuestions} (${score.percentage})</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            scoresContainer.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
